@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наша третья зима ❤️</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #eef6ff;
+  background: radial-gradient(
+    ellipse at top,
+    #172b42,
+    #07101b 65%,
+    #03070d
+  );
+  font-family: Georgia, serif;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.lantern {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 20;
+  background: #172335;
+  border: 1px solid #d6b77c;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 23px;
+}
+
+#lanternGlow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: .5s;
+  background: radial-gradient(
+    circle at 95% 50px,
+    #ffda9638,
+    transparent 230px
+  );
+}
+
+#lanternGlow.on {
+  opacity: 1;
+}
+
+section {
+  width: min(920px, 92vw);
+  margin: auto;
+  padding: 75px 0;
+}
+
+.center {
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(35px, 7vw, 65px);
+  text-align: center;
+}
+
+h2 {
+  font-size: 35px;
+  text-align: center;
+}
+
+.sub {
+  color: #b8c9da;
+  text-align: center;
+}
+
+.panel {
+  background: #17263acc;
+  border: 1px solid #a7c7e52c;
+  border-radius: 24px;
+  padding: 30px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border: 1px solid #c1d9ee55;
+  background: #dcecff15;
+  border-radius: 30px;
+}
+
+#countdown {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.timer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 35px 0;
+}
+
+.unit {
+  background: #17283d;
+  border: 1px solid #a9c8e54a;
+  border-radius: 15px;
+  padding: 15px;
+  min-width: 75px;
+}
+
+.unit strong {
+  display: block;
+  font-size: 35px;
+}
+
+.unit span {
+  font-size: 11px;
+  color: #a9bfd5;
+}
+
+#celebration {
+  display: none;
+}
+
+#celebration.show {
+  display: block;
+}
+
+.envelope {
+  width: 300px;
+  height: 190px;
+  max-width: 90%;
+  background: linear-gradient(145deg,#53334a,#1b263b);
+  border: 1px solid #e8c6d8;
+  border-radius: 12px;
+  font-size: 40px;
+}
+
+.letter {
+  display: none;
+  background: #f4e9dc;
+  color: #342b31;
+  border-radius: 8px;
+  padding: 30px;
+  line-height: 1.8;
+  white-space: pre-line;
+  text-align: left;
+}
+
+.letter.show {
+  display: block;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+}
+
+.photo-card {
+  background: #111e2c;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+}
+
+.photo-card figcaption {
+  text-align: center;
+  padding: 15px;
+  font-size: 20px;
+}
+
+.gifts {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+}
+
+.gift {
+  background: #17283d;
+  border: 1px solid #a9c8e54a;
+  border-radius: 18px;
+  padding: 25px;
+  font-size: 35px;
+}
+
+.gift-message {
+  display: none;
+  font-size: 15px;
+}
+
+.gift.opened .gift-message {
+  display: block;
+}
+
+.gift.opened .emoji {
+  display: none;
+}
+
+.draw-area {
+  height: 250px;
+  border-radius: 20px;
+  background: linear-gradient(
+    #0d1b2b 0%,
+    #142a3d 58%,
+    #e6f3ff 58%,
+    #b7d2e8 100%
+  );
+  overflow: hidden;
+}
+
+#drawCanvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.tree-stage {
+  display: grid;
+  grid-template-columns: 1fr 300px 1fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.tree {
+  height: 430px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.tree-shape {
+  position: absolute;
+  bottom: 30px;
+  border-left: 155px solid transparent;
+  border-right: 155px solid transparent;
+  border-bottom: 350px solid #1e6a51;
+}
+
+.tree-lights {
+  position: absolute;
+  inset: 60px 40px 65px;
+  background: radial-gradient(
+    circle,
+    #ffe9a4 0 3px,
+    transparent 4px
+  ) 0 0 / 39px 43px;
+  opacity: 0;
+  transition: 1s;
+}
+
+.tree.lit .tree-lights {
+  opacity: 1;
+}
+
+.toys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px;
+  min-height: 180px;
+  background: #142338;
+  border-radius: 18px;
+}
+
+.toy {
+  font-size: 35px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.placed {
+  position: absolute;
+  z-index: 3;
+  font-size: 28px;
+  transform: translate(-50%,-50%);
+}
+
+.star-target {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 38px;
+}
+
+#finalFlash {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #030914ed;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+#finalFlash.show {
+  display: grid;
+}
+
+#finalFlash h2 {
+  color: #ffe7a3;
+  font-size: clamp(32px,8vw,70px);
+  text-shadow: 0 0 35px #ffca65;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+footer {
+  text-align: center;
+  padding: 50px 15px 100px;
+}
+
+@media(max-width:700px) {
+  .photos,
+  .gifts {
+    grid-template-columns: 1fr;
+  }
+
+  .tree-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .tree {
+    grid-row: 1;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<div id="lanternGlow"></div>
+
+<button class="lantern" id="lantern">🏮</button>
+
+<main>
+
+<section id="countdown">
+  <div>
+    <p>31 декабря 2026</p>
+    <h1>До нашей новой зимы…</h1>
+    <p>Осталось совсем немного до 2027 года ❤️</p>
+
+    <div class="timer">
+      <div class="unit">
+        <strong id="days">00</strong>
+        <span>Дней</span>
+      </div>
+      <div class="unit">
+        <strong id="hours">00</strong>
+        <span>Часов</span>
+      </div>
+      <div class="unit">
+        <strong id="minutes">00</strong>
+        <span>Минут</span>
+      </div>
+      <div class="unit">
+        <strong id="seconds">00</strong>
+        <span>Секунд</span>
+      </div>
+    </div>
+
+    <p>Когда наступит полночь, здесь появится кое-что для тебя ❤️</p>
+  </div>
+</section>
+
+<div id="celebration">
+
+<section class="center">
+  <h1>С Новым годом, любимый! ✨</h1>
+  <p class="sub">Я приготовила для тебя кое-что особенное.</p>
+</section>
+
+<section>
+  <h2>Письмо для тебя 💌</h2>
+
+  <div class="center">
+    <button class="envelope" id="envelope">♥</button>
+    <p>
+      <button class="btn" id="openLetter">Открыть письмо</button>
+    </p>
+  </div>
+
+  <article class="letter" id="letter">
+С новым годом тебя, Любимый! 🎄
+
+Этот год мы провели вместе, и я хочу, чтобы мы провели много лет вместе и отпраздновали по-разному этот прекрасный день! ✨
+
+Этот Новый год не получилось быть вместе, и я решила таким образом создать видимость, что я рядом с тобой в эту новогоднюю ночь))) 🥂
+
+Спасибо тебе за этот трудный, но невероятно счастливый год! 💪 Вместе с тобой я могу пройти любые трудности! Желаю тебе успехов во всём! 🚀
+
+Я буду рядом с тобой в любые твои удачи и неудачи, в горе и в радости, мы есть друг у друга и всегда поможем друг другу, когда трудно! ❤️
+
+С новым годом моя прелесть!!!! 🎉
+  </article>
+</section>
+
+<section>
+  <h2>Наши моменты ❤️</h2>
+  <p class="sub">Три фотографии, которые хочется сохранить.</p>
+
+  <div class="photos" id="photos"></div>
+</section>
+
+<section>
+  <h2>Небольшие подарки 🎁</h2>
+
+  <div class="gifts">
+    <button class="gift">
+      <span class="emoji">🎁</span>
+      <span class="gift-message">Пусть у тебя хватает сил на всё, о чём мечтаешь! 🚀</span>
+    </button>
+
+    <button class="gift">
+      <span class="emoji">🎀</span>
+      <span class="gift-message">Пусть рядом будут люди, с которыми можно быть собой! ❤️</span>
+    </button>
+
+    <button class="gift">
+      <span class="emoji">⭐</span>
+      <span class="gift-message">Пусть будет больше счастливых моментов! ✨</span>
+    </button>
+  </div>
+</section>
+
+<section>
+  <h2>Оставь что-нибудь на снегу ❄️</h2>
+  <p class="sub">Рисуй мышкой или пальцем.</p>
+
+  <div class="draw-area">
+    <canvas id="drawCanvas"></canvas>
+  </div>
+
+  <p class="center">
+    <button class="btn" id="drawToggle">Включить рисование</button>
+    <button class="btn" id="clearDraw">Очистить снег</button>
+  </p>
+</section>
+
+<section>
+  <h2>Наряди нашу ёлку 🎄</h2>
+  <p class="sub">Перетаскивай игрушки на ёлку. Не забудь про звезду!</p>
+
+  <div class="tree-stage">
+    <div class="toys" id="toysLeft">
+      <span class="toy">🔴</span>
+      <span class="toy">🟣</span>
+      <span class="toy">🔵</span>
+      <span class="toy">🟡</span>
+      <span class="toy">🎀</span>
+      <span class="toy">🔔</span>
+    </div>
+
+    <div class="tree" id="tree">
+      <div class="tree-shape"></div>
+      <div class="tree-lights"></div>
+      <div class="star-target" id="starTarget">☆</div>
+    </div>
+
+    <div class="toys" id="toysRight">
+      <span class="toy">❄️</span>
+      <span class="toy">💜</span>
+      <span class="toy">💗</span>
+      <span class="toy">🩵</span>
+      <span class="toy">🧸</span>
+      <span class="toy" id="bigStar">🌟</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Сделано с любовью для тебя ❤️<br>
+  Наша третья зима.
+</footer>
+
+</div>
+</main>
+
+<div id="finalFlash">
+  <div>
+    <h2>Теперь наш Новый год<br>точно наступил ❤️</h2>
+    <p>✨ 01.01.2027 ✨</p>
+    <button class="btn" id="closeFlash">Продолжить</button>
+  </div>
+</div>
+
+<script>
+/* ФОТОГРАФИИ */
+
+const photoData = [
+  "2024.jpg",
+  "2025.jpg",
+  "2026.jpg"
+];
+
+const years = ["2024 год", "2025 год", "2026 год"];
+
+const photos = document.getElementById("photos");
+
+photoData.forEach((src, i) => {
+  const figure = document.createElement("figure");
+  figure.className = "photo-card";
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Наша фотография";
+
+  const caption = document.createElement("figcaption");
+  caption.textContent = years[i];
+
+  figure.append(img, caption);
+  photos.append(figure);
+});
+
+
+/* ТАЙМЕР */
+
+const target = new Date(
+  "2027-01-01T00:00:00+03:00"
+).getTime();
+
+function reveal() {
+  document.getElementById("countdown").style.display = "none";
+  document.getElementById("celebration").classList.add("show");
+}
+
+function tick() {
+  const remaining = target - Date.now();
+
+  if (remaining <= 0) {
+    reveal();
+    return;
+  }
+
+  const values = [
+    Math.floor(remaining / 86400000),
+    Math.floor(remaining / 3600000) % 24,
+    Math.floor(remaining / 60000) % 60,
+    Math.floor(remaining / 1000) % 60
+  ];
+
+  ["days", "hours", "minutes", "seconds"]
+    .forEach((id, i) => {
+      document.getElementById(id).textContent =
+        String(values[i]).padStart(2, "0");
+    });
+}
+
+tick();
+setInterval(tick, 1000);
+
+
+/* ПИСЬМО */
+
+function openLetter() {
+  document.getElementById("letter").classList.add("show");
+  document.getElementById("openLetter").style.display = "none";
+}
+
+document.getElementById("envelope").onclick = openLetter;
+document.getElementById("openLetter").onclick = openLetter;
+
+
+/* ПОДАРКИ */
+
+document.querySelectorAll(".gift").forEach(gift => {
+  gift.onclick = () => gift.classList.toggle("opened");
+});
+
+
+/* ФОНАРИК */
+
+document.getElementById("lantern").onclick = () => {
+  const glow = document.getElementById("lanternGlow");
+  glow.classList.toggle("on");
+};
+
+
+/* СНЕГОПАД */
+
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+
+let flakes = [];
+let trails = [];
+let bursts = [];
+
+function resizeSnow() {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+
+  ctx.setTransform(
+    devicePixelRatio, 0, 0,
+    devicePixelRatio, 0, 0
+  );
+
+  flakes = Array.from({length: 130}, () => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    r: Math.random() * 2 + 0.5,
+    speed: Math.random() * 1.1 + 0.35
+  }));
+}
+
+resizeSnow();
+addEventListener("resize", resizeSnow);
+
+addEventListener("pointermove", e => {
+  trails.push({
+    x: e.clientX,
+    y: e.clientY,
+    life: 1
+  });
+});
+
+addEventListener("pointerdown", e => {
+  for (let i = 0; i < 15; i++) {
+    bursts.push({
+      x: e.clientX,
+      y: e.clientY,
+      vx: (Math.random() - .5) * 5,
+      vy: (Math.random() - .5) * 5,
+      life: 1
+    });
+  }
+});
+
+function animateSnow() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+  flakes.forEach(f => {
+    f.y += f.speed;
+    f.x += Math.sin(f.y / 50) * .3;
+
+    if (f.y > innerHeight) {
+      f.y = -5;
+      f.x = Math.random() * innerWidth;
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.globalAlpha = .65;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  trails = trails.filter(t => t.life > 0);
+
+  trails.forEach(t => {
+    ctx.globalAlpha = t.life;
+    ctx.fillStyle = "#e7f5ff";
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 3 * t.life, 0, Math.PI * 2);
+    ctx.fill();
+    t.life -= .04;
+  });
+
+  bursts = bursts.filter(b => b.life > 0);
+
+  bursts.forEach(b => {
+    b.x += b.vx;
+    b.y += b.vy;
+    b.life -= .04;
+
+    ctx.globalAlpha = b.life;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateSnow);
+}
+
+animateSnow();
+
+
+/* РИСОВАНИЕ */
+
+const drawCanvas = document.getElementById("drawCanvas");
+const dctx = drawCanvas.getContext("2d");
+
+let drawing = false;
+let enabled = false;
+
+function resizeDraw() {
+  const rect = drawCanvas.getBoundingClientRect();
+
+  drawCanvas.width = rect.width * devicePixelRatio;
+  drawCanvas.height = rect.height * devicePixelRatio;
+
+  dctx.setTransform(
+    devicePixelRatio, 0, 0,
+    devicePixelRatio, 0, 0
+  );
+
+  dctx.strokeStyle = "#526e8a";
+  dctx.lineWidth = 3;
+  dctx.lineCap = "round";
+}
+
+resizeDraw();
+
+document.getElementById("drawToggle").onclick = () => {
+  enabled = !enabled;
+
+  document.getElementById("drawToggle").textContent =
+    enabled ? "Выключить рисование" : "Включить рисование";
+};
+
+drawCanvas.onpointerdown = e => {
+  if (!enabled) return;
+
+  drawing = true;
+  dctx.beginPath();
+  dctx.moveTo(e.offsetX, e.offsetY);
+  drawCanvas.setPointerCapture(e.pointerId);
+};
+
+drawCanvas.onpointermove = e => {
+  if (!drawing || !enabled) return;
+
+  dctx.lineTo(e.offsetX, e.offsetY);
+  dctx.stroke();
+};
+
+drawCanvas.onpointerup = () => drawing = false;
+
+document.getElementById("clearDraw").onclick = () => {
+  dctx.clearRect(
+    0, 0,
+    drawCanvas.width,
+    drawCanvas.height
+  );
+};
+
+
+/* ПЕРЕТАСКИВАНИЕ ИГРУШЕК */
+
+let dragged = null;
+
+document.querySelectorAll(".toy").forEach(toy => {
+
+  toy.onpointerdown = e => {
+    e.preventDefault();
+
+    dragged = toy;
+    dragged.style.position = "fixed";
+    dragged.style.zIndex = "50";
+
+    moveToy(e);
+  };
+
+});
+
+function moveToy(e) {
+  if (!dragged) return;
+
+  dragged.style.left = e.clientX + "px";
+  dragged.style.top = e.clientY + "px";
+}
+
+addEventListener("pointermove", moveToy);
+
+addEventListener("pointerup", e => {
+  if (!dragged) return;
+
+  const tree = document.getElementById("tree");
+  const rect = tree.getBoundingClientRect();
+
+  const inside =
+    e.clientX >= rect.left &&
+    e.clientX <= rect.right &&
+    e.clientY >= rect.top &&
+    e.clientY <= rect.bottom;
+
+  if (inside && dragged.id === "bigStar") {
+
+    document.getElementById("starTarget").textContent = "🌟";
+    tree.classList.add("lit");
+
+    document.getElementById("finalFlash")
+      .classList.add("show");
+
+    dragged.remove();
+
+  } else if (inside) {
+
+    const ornament = document.createElement("span");
+
+    ornament.className = "placed";
+    ornament.textContent = dragged.textContent;
+
+    ornament.style.left =
+      ((e.clientX - rect.left) / rect.width * 100) + "%";
+
+    ornament.style.top =
+      ((e.clientY - rect.top) / rect.height * 100) + "%";
+
+    tree.append(ornament);
+    dragged.remove();
+
+  } else {
+
+    dragged.style.position = "";
+    dragged.style.left = "";
+    dragged.style.top = "";
+
+    document.getElementById("toysRight").append(dragged);
+  }
+
+  dragged = null;
+});
+
+
+/* ФИНАЛ */
+
+document.getElementById("closeFlash").onclick = () => {
+  document.getElementById("finalFlash").classList.remove("show");
+};
+</script>
+</body>
+</html>
